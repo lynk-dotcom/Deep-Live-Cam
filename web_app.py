@@ -532,5 +532,5 @@ async def ws_frame(client, payload: bytes):
 
 
 if __name__ == "__main__":
-  print("Server running on 8080")
+    print("Server running on 8080")
     app.run()
