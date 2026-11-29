@@ -1,0 +1,25 @@
+# --- Web layer ---
+lynkio==1.3.1
+
+# --- Vision / face swap ---
+numpy
+opencv-python-headless
+onnx
+insightface
+protobuf
+
+# --- ONNX runtime (pick ONE, mutually exclusive) ---
+onnxruntime;     sys_platform == 'darwin'
+onnxruntime-gpu; sys_platform != 'darwin'
+# On macOS arm64 the plain "onnxruntime" wheel is the CoreML-capable one.
+
+# --- Downloader ---
+tqdm
+
+# --- Transitive but explicit ---
+typing-extensions
+pillow
+certifi
+
+# --- Possibly required by DLC internals; remove if boot fails ---
+psutil

@@ -168,15 +168,21 @@ def ensure_insightface_pack(name: str = "buffalo_l") -> bool:
     if not members:
         return False
 
-    dest_dir = os.path.join(os.path.expanduser("~"), ".insightface", "models", name)
+    # Store InsightFace models inside the project's models folder
+    dest_dir = os.path.join(MODELS_DIR, name)
+
     if all(is_present(member, dest_dir) for member in members):
+        print(f"[DLC.MODELS] InsightFace pack '{name}' already exists locally.")
         return True
 
-    print(f"[DLC.MODELS] insightface pack '{name}' is missing, downloading...")
+    print(f"[DLC.MODELS] InsightFace pack '{name}' is incomplete. Checking missing files...")
+
     ok = True
     for member in members:
         if ensure_model(member, quiet=True, dest_dir=dest_dir) is None:
             ok = False
+
     if not ok:
-        print(f"[DLC.MODELS] Could not pre-fill '{name}'; insightface will retry.")
+        print(f"[DLC.MODELS] Could not complete '{name}' download.")
+
     return ok

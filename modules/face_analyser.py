@@ -52,8 +52,10 @@ def get_face_analyser() -> Any:
 
                 ensure_insightface_pack('buffalo_l')
                 providers = build_provider_config()
+                PROJECT_ROOT = Path(__file__).resolve().parent.parent
                 analyser = insightface.app.FaceAnalysis(
                     name='buffalo_l',
+                    root=str(PROJECT_ROOT),
                     providers=providers,
                     allowed_modules=['detection', 'recognition', 'landmark_2d_106']
                 )

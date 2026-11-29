@@ -13,34 +13,35 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
-  /* STAGE (Main Output) */
   #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at center, #1a1f2e 0%, #050810 100%); z-index: 1; }
   #output-canvas { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
-  #stage .empty { text-align: center; color: var(--dim); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  #stage .empty { text-align: center; color: var(--dim); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px; }
   #stage .empty .icon { font-size: 64px; opacity: .3; }
-  #stage .empty .label { font-size: 14px; letter-spacing: .3px; }
+  #stage .empty .label { font-size: 14px; letter-spacing: .3px; max-width: 340px; }
 
-  /* PiP (Draggable Selfie Camera) */
-  #pip { position: fixed; bottom: 140px; right: 20px; width: 130px; height: 175px; border-radius: var(--radius); overflow: hidden; z-index: 15; border: 2px solid rgba(255,255,255,.22); box-shadow: 0 8px 32px rgba(0,0,0,.6); background: #000; cursor: grab; touch-action: none; transition: transform .1s; }
+  #pip { position: fixed; bottom: 140px; right: 20px; width: 130px; height: 175px; border-radius: var(--radius); overflow: hidden; z-index: 15; border: 2px solid rgba(255,255,255,.22); box-shadow: 0 8px 32px rgba(0,0,0,.6); background: #000; cursor: grab; touch-action: none; transition: transform .1s; display: none; }
   #pip:active { cursor: grabbing; transform: scale(1.02); }
   #pip video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
-  /* TOP BAR */
   #topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; padding: 16px 24px; background: linear-gradient(180deg, rgba(0,0,0,.8), transparent); display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
   #topbar * { pointer-events: auto; }
   .caller { display: flex; align-items: center; gap: 12px; }
   .avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #00a884, #128c7e); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #fff; box-shadow: 0 4px 12px rgba(0,168,132,.4); }
   .caller-name { font-size: 16px; font-weight: 600; }
   .caller-status { font-size: 12px; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-  
+
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #facc15; box-shadow: 0 0 8px #facc15; transition: all .3s; }
   .dot.connected { background: #25d366; box-shadow: 0 0 8px #25d366; animation: pulse 1.5s infinite; }
   .dot.disconnected { background: #ff3b30; box-shadow: 0 0 8px #ff3b30; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
-  
+
   .timer { font-family: "SF Mono", "JetBrains Mono", monospace; font-size: 13px; color: rgba(255,255,255,.9); background: rgba(0,0,0,.45); padding: 6px 12px; border-radius: 20px; backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.12); }
 
-  /* CONTROLS */
+  #viewer-strip { position: fixed; left: 12px; top: 84px; bottom: 180px; width: 108px; display: none; flex-direction: column; gap: 8px; overflow-y: auto; z-index: 14; }
+  .viewer-tile { position: relative; width: 108px; height: 81px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,.2); background: #000; flex-shrink: 0; }
+  .viewer-tile img { width: 100%; height: 100%; object-fit: cover; }
+  .viewer-tile .label { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,.7); color: #fff; font-size: 9px; padding: 2px 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   #controls { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; padding: 20px 20px 32px; background: linear-gradient(0deg, rgba(0,0,0,.92), transparent); display: flex; justify-content: center; align-items: center; gap: 22px; }
   .ctrl { width: 62px; height: 62px; border-radius: 50%; background: rgba(255,255,255,.15); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.15); color: #fff; font-size: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .1s, background .15s; }
   .ctrl:active { transform: scale(0.9); }
@@ -49,7 +50,9 @@
   .ctrl.danger { background: var(--danger); }
   .ctrl svg { width: 26px; height: 26px; fill: currentColor; }
 
-  /* MODAL (Bottom Sheet) */
+  #pending-badge { position: fixed; top: 84px; right: 20px; z-index: 25; display: none; }
+  #pending-badge button { background: #facc15; color: #0b141a; border: none; border-radius: 20px; padding: 10px 18px; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 4px 16px rgba(250,204,21,.5); animation: pulse 1.5s infinite; }
+
   .modal { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.85); backdrop-filter: blur(12px); display: none; align-items: flex-end; justify-content: center; }
   .modal.open { display: flex; }
   .sheet { background: #1a1f2e; border-radius: 24px 24px 0 0; padding: 20px; width: 100%; max-width: 640px; max-height: 82vh; overflow-y: auto; animation: slideUp .3s ease; }
@@ -58,10 +61,8 @@
   .sheet-title { font-size: 20px; font-weight: 700; }
   .close { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.1); border: none; color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-  /* FACE GRID */
   .face-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; margin-bottom: 16px; }
   .face-item { aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: #12161d; position: relative; transition: border-color .15s; }
-  .face-item:active { transform: scale(0.95); }
   .face-item:hover { border-color: var(--accent); }
   .face-item.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
   .face-item img { width: 100%; height: 100%; object-fit: cover; }
@@ -69,7 +70,6 @@
   .face-item .del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,59,48,.9); border: none; color: #fff; font-size: 12px; cursor: pointer; display: none; align-items: center; justify-content: center; }
   .face-item:hover .del { display: flex; }
 
-  /* ADD FORM */
   .add-form { display: flex; flex-direction: column; gap: 10px; }
   .add-form input[type="text"] { background: #0b141a; border: 1px solid #2a3942; border-radius: 8px; padding: 12px; color: var(--text); font-size: 14px; outline: none; }
   .add-form input[type="text"]:focus { border-color: var(--accent); }
@@ -78,8 +78,26 @@
   .file-drop img { max-height: 140px; border-radius: 8px; margin-top: 8px; display: none; }
   .btn { padding: 12px; border-radius: 8px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; background: var(--accent); color: #fff; }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.ghost { background: rgba(255,255,255,.1); color: var(--text); }
+  .btn.danger { background: var(--danger); }
 
-  /* TOAST */
+  .room-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .room-item { display: flex; justify-content: space-between; align-items: center; padding: 14px; background: #0b141a; border-radius: 12px; border: 1px solid #2a3942; }
+  .room-item .info { display: flex; flex-direction: column; gap: 2px; }
+  .room-item .title { font-size: 15px; font-weight: 600; }
+  .room-item .meta { font-size: 11px; color: var(--dim); }
+  .room-item .live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #25d366; margin-right: 4px; box-shadow: 0 0 6px #25d366; }
+  .room-item .live-dot.off { background: #8696a0; box-shadow: none; }
+
+  .pending-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #0b141a; border-radius: 10px; border: 1px solid #2a3942; margin-bottom: 8px; }
+  .pending-item .name { font-family: "SF Mono", monospace; font-size: 12px; color: var(--text); }
+  .pending-item .actions { display: flex; gap: 6px; }
+  .pending-item .btn { padding: 8px 14px; font-size: 12px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab { flex: 1; padding: 10px; border-radius: 8px; background: rgba(255,255,255,.06); border: none; color: var(--dim); font-weight: 600; font-size: 13px; cursor: pointer; }
+  .tab.active { background: var(--accent); color: #fff; }
+
   #toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px); background: #1a1f2e; border: 1px solid #2a3942; border-radius: 10px; padding: 10px 16px; font-size: 13px; z-index: 200; opacity: 0; transition: all .25s; pointer-events: none; }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #toast.ok { border-color: var(--accent); color: #25d366; }
@@ -89,29 +107,37 @@
     #pip { width: 105px; height: 140px; bottom: 120px; right: 12px; }
     #controls { gap: 16px; padding: 14px 14px 26px; }
     .ctrl { width: 56px; height: 56px; font-size: 22px; }
+    #viewer-strip { width: 84px; }
+    .viewer-tile { width: 84px; height: 63px; }
   }
 </style>
 </head>
 <body>
 
+<div id="cam-warning" style="
+  display:none; position:fixed; top:0; left:0; right:0; z-index:500;
+  padding:12px 16px; background:#7f1d1d; color:#fff; font-size:13px;
+  line-height:1.4; text-align:center;
+  border-bottom:2px solid #ff3b30;">
+</div>
+
 <div id="stage">
-  <!-- Canvas instead of img for smooth video rendering -->
   <canvas id="output-canvas"></canvas>
   <div class="empty" id="stage-empty">
     <div class="icon">🎭</div>
-    <div class="label">Choose a face, then start your camera</div>
+    <div class="label" id="stage-label">Connecting…</div>
   </div>
 </div>
 
-<div id="pip">
-  <video id="selfie" autoplay playsinline muted></video>
-</div>
+<div id="viewer-strip"></div>
+
+<div id="pip"><video id="selfie" autoplay playsinline muted></video></div>
 
 <div id="topbar">
   <div class="caller">
     <div class="avatar">🎭</div>
     <div>
-      <div class="caller-name">Deep-Live-Cam</div>
+      <div class="caller-name" id="caller-name">Deep-Live-Cam</div>
       <div class="caller-status">
         <span class="dot" id="conn-dot"></span>
         <span id="conn-text">Connecting...</span>
@@ -121,15 +147,19 @@
   <div class="timer" id="timer">00:00</div>
 </div>
 
+<div id="pending-badge"><button id="btn-pending">📥 <span id="pending-count">0</span> pending</button></div>
+
 <div id="controls">
-  <button class="ctrl" id="btn-faces" title="Choose face">🎭</button>
-  <button class="ctrl primary" id="btn-cam" title="Start camera">
+  <button class="ctrl" id="btn-faces" title="Choose face" style="display:none">🎭</button>
+  <button class="ctrl primary" id="btn-cam" title="Start camera" style="display:none">
     <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
   </button>
+  <button class="ctrl" id="btn-room" title="Rooms">🏠</button>
   <button class="ctrl" id="btn-fullscreen" title="Fullscreen">⛶</button>
-  <button class="ctrl danger" id="btn-end" title="End call">📴</button>
+  <button class="ctrl danger" id="btn-end" title="End" style="display:none">📴</button>
 </div>
 
+<!-- Face picker modal -->
 <div class="modal" id="face-modal">
   <div class="sheet">
     <div class="sheet-head">
@@ -149,148 +179,402 @@
   </div>
 </div>
 
+<!-- Room modal -->
+<div class="modal" id="room-modal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="room-modal-title">Rooms</div>
+      <button class="close" data-close="room-modal">✕</button>
+    </div>
+    <div id="room-modal-body"></div>
+  </div>
+</div>
+
+<!-- Pending requests modal (host only) -->
+<div class="modal" id="pending-modal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title">Join Requests</div>
+      <button class="close" data-close="pending-modal">✕</button>
+    </div>
+    <div id="pending-list"></div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script src="/lynkio/client.js"></script>
 <script>
 (() => {
   "use strict";
+
+  // ================================================================
+  // Utilities
+  // ================================================================
   const $ = (s) => document.querySelector(s);
-  const canvas = $("#output-canvas"), ctx = canvas.getContext("2d");
-  const stageEmpty = $("#stage-empty"), selfie = $("#selfie"), timerEl = $("#timer"), faceGrid = $("#face-grid"), toastEl = $("#toast");
-  const pip = $("#pip"), connDot = $("#conn-dot"), connText = $("#conn-text");
-  const btnSave = $("#btn-save-face"), fileInput = $("#face-file"), preview = $("#face-preview");
+  const canvas        = $("#output-canvas"), ctx = canvas.getContext("2d");
+  const stageEmpty    = $("#stage-empty"),   stageLabel = $("#stage-label");
+  const selfie        = $("#selfie"),        timerEl = $("#timer");
+  const faceGrid      = $("#face-grid"),     toastEl = $("#toast");
+  const pip           = $("#pip"),           connDot = $("#conn-dot"), connText = $("#conn-text");
+  const btnCam        = $("#btn-cam"),       btnEnd  = $("#btn-end"),  btnRoom = $("#btn-room");
+  const btnFaces      = $("#btn-faces");
+  const btnSave       = $("#btn-save-face"), fileInput = $("#face-file"), preview = $("#face-preview");
+  const viewerStrip   = $("#viewer-strip");
+  const camWarning    = $("#cam-warning");
+
+  // ================================================================
+  // State
+  // ================================================================
+  const state = {
+    mode: "idle",           // 'idle' | 'hosting' | 'requesting' | 'viewing'
+    myClientId: null,
+    roomId: null,
+    roomName: null,
+    hostId: null,
+    hostOnline: false,
+    faces: [],
+    activeFace: null,
+    stream: null,
+    isProcessing: false,
+    frameLoop: null,
+    viewerTiles: {},        // viewer_id -> { el, img, lastUrl }
+    pendingRequests: [],    // [{ viewer_id }]
+    timerStart: null,
+  };
 
   let client = null;
-  let stream = null;
-  let timerStart = null;
-  let activeFace = null;
-  let faces = [];
   let pendingB64 = null;
-  
-  // Frame sync locks
-  let isProcessing = false;
-  let frameLoopInterval = null;
+  let currentRoomTab = "browse";
 
+  // ================================================================
+  // Toast
+  // ================================================================
   function toast(msg, kind = "") {
-    toastEl.textContent = msg; toastEl.className = "show " + kind;
-    clearTimeout(toast._t); toast._t = setTimeout(() => toastEl.classList.remove("show"), 2500);
+    toastEl.textContent = msg;
+    toastEl.className = "show " + kind;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toastEl.classList.remove("show"), 3000);
   }
 
-  function updateConnUI(status) {
-    connDot.className = "dot " + status;
-    if (status === "connected") connText.textContent = "Live · Connected";
-    else if (status === "connecting") connText.textContent = "Connecting...";
-    else connText.textContent = "Disconnected";
+  // ================================================================
+  // Camera capability detection + fallback
+  // ================================================================
+  function cameraSupport() {
+    if (!window.isSecureContext) {
+      return {
+        ok: false,
+        reason: "Camera requires a secure context. Open this page via https:// or http://localhost — not a raw LAN IP over HTTP.",
+      };
+    }
+    if (!navigator.mediaDevices) {
+      return { ok: false, reason: "navigator.mediaDevices is unavailable in this browser." };
+    }
+    if (typeof navigator.mediaDevices.getUserMedia !== "function") {
+      // Some old Safari versions expose getUserMedia on the top-level navigator
+      const legacy =
+        navigator.getUserMedia ||
+        navigator.webkitGetUserMedia ||
+        navigator.mozGetUserMedia ||
+        navigator.msGetUserMedia;
+      if (!legacy) {
+        return { ok: false, reason: "getUserMedia is not supported in this browser." };
+      }
+    }
+    return { ok: true };
   }
 
-  // ---- DRAGGABLE PIP ----
-  let isDragging = false, dragStartX, dragStartY, initialRight, initialBottom;
-  pip.addEventListener('mousedown', dragStart);
-  pip.addEventListener('touchstart', dragStart, {passive: true});
+  async function getUM(constraints) {
+    if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
+      return navigator.mediaDevices.getUserMedia(constraints);
+    }
+    const legacy =
+      navigator.getUserMedia ||
+      navigator.webkitGetUserMedia ||
+      navigator.mozGetUserMedia ||
+      navigator.msGetUserMedia;
+    if (legacy) {
+      return new Promise((res, rej) => legacy.call(navigator, constraints, res, rej));
+    }
+    throw new Error("getUserMedia unavailable — page is not on a secure context (https:// or localhost).");
+  }
+
+  function showCameraWarning(msg) {
+    if (!camWarning) return;
+    if (!msg) { camWarning.style.display = "none"; return; }
+    camWarning.textContent = "⚠️ " + msg;
+    camWarning.style.display = "block";
+  }
+
+  function describeCameraError(e) {
+    if (!e) return "Unknown camera error.";
+    const map = {
+      NotAllowedError:      "Camera permission denied. Allow camera access in your browser's site settings, then reload.",
+      PermissionDeniedError:"Camera permission denied. Allow camera access in your browser's site settings, then reload.",
+      NotFoundError:        "No camera device found.",
+      DevicesNotFoundError: "No camera device found.",
+      NotReadableError:     "Camera is already in use by another app or tab.",
+      TrackStartError:      "Camera is already in use by another app or tab.",
+      OverconstrainedError: "Camera does not support the requested resolution.",
+      SecurityError:        "Camera blocked for security reasons. Page must be https:// or localhost.",
+      AbortError:           "Camera start was aborted.",
+      TypeError:            "Camera API unavailable — page is not on a secure context (https:// or localhost).",
+    };
+    if (e.name && map[e.name]) return map[e.name];
+    if (e.name) return e.name + ": " + (e.message || "");
+    return e.message || String(e);
+  }
+
+  // ================================================================
+  // Connection UI
+  // ================================================================
+  function updateConnUI(wsState) {
+    connDot.className = "dot " + wsState;
+    if (wsState === "connecting")      connText.textContent = "Connecting...";
+    else if (wsState !== "connected")  connText.textContent = "Disconnected";
+    else if (state.mode === "hosting")    connText.textContent = "Hosting · " + (state.roomName || "");
+    else if (state.mode === "viewing")    connText.textContent = "In room · " + (state.roomName || "");
+    else if (state.mode === "requesting") connText.textContent = "Waiting for host...";
+    else                                  connText.textContent = "Idle";
+  }
+
+  function refreshUI() {
+    const m = state.mode;
+    const hosting    = m === "hosting";
+    const viewing    = m === "viewing";
+    const requesting = m === "requesting";
+
+    btnFaces.style.display = hosting ? "" : "none";
+    btnCam.style.display   = (hosting || viewing) ? "" : "none";
+    btnEnd.style.display   = (hosting || viewing) ? "" : "none";
+    btnRoom.style.display  = requesting ? "none" : "";
+    viewerStrip.style.display = hosting ? "flex" : "none";
+    pip.style.display = ((hosting || viewing) && state.stream) ? "block" : "none";
+
+    $("#caller-name").textContent = hosting
+      ? (state.roomName || "Hosting")
+      : viewing ? (state.roomName || "Viewing") : "Deep-Live-Cam";
+
+    if (m === "idle")               stageLabel.textContent = "Create a room or join one to get started";
+    else if (requesting)            stageLabel.textContent = "Waiting for host to accept…";
+    else if (hosting && !state.stream) stageLabel.textContent = "Start your camera to go live";
+    else if (hosting)               stageLabel.textContent = "You are live — viewers can see your stream";
+    else if (viewing && !state.hostOnline) stageLabel.textContent = "Waiting for host to start streaming…";
+    else if (viewing)               stageLabel.textContent = "Watching host stream";
+
+    const n = state.pendingRequests.length;
+    $("#pending-badge").style.display = (hosting && n > 0) ? "block" : "none";
+    $("#pending-count").textContent = n;
+
+    const camRunning = !!state.stream;
+    btnCam.classList.toggle("danger", camRunning);
+
+    updateConnUI(client && client.ws && client.ws.readyState === WebSocket.OPEN
+      ? "connected" : "connecting");
+  }
+
+  // ================================================================
+  // Draggable PiP
+  // ================================================================
+  let isDragging = false, dsx, dsy, ir, ib;
+  pip.addEventListener("mousedown", dragStart);
+  pip.addEventListener("touchstart", dragStart, { passive: true });
 
   function dragStart(e) {
     const evt = e.touches ? e.touches[0] : e;
-    dragStartX = evt.clientX; dragStartY = evt.clientY;
-    const rect = pip.getBoundingClientRect();
-    initialRight = window.innerWidth - rect.right;
-    initialBottom = window.innerHeight - rect.bottom;
-    document.addEventListener('mousemove', dragMove);
-    document.addEventListener('touchmove', dragMove, {passive: false});
-    document.addEventListener('mouseup', dragEnd);
-    document.addEventListener('touchend', dragEnd);
+    dsx = evt.clientX; dsy = evt.clientY;
+    const r = pip.getBoundingClientRect();
+    ir = window.innerWidth - r.right;
+    ib = window.innerHeight - r.bottom;
+    document.addEventListener("mousemove", dragMove);
+    document.addEventListener("touchmove", dragMove, { passive: false });
+    document.addEventListener("mouseup", dragEnd);
+    document.addEventListener("touchend", dragEnd);
     isDragging = true;
   }
   function dragMove(e) {
     if (!isDragging) return;
     if (e.cancelable) e.preventDefault();
     const evt = e.touches ? e.touches[0] : e;
-    let newRight = Math.max(10, Math.min(window.innerWidth - pip.offsetWidth - 10, initialRight + (dragStartX - evt.clientX)));
-    let newBottom = Math.max(80, Math.min(window.innerHeight - pip.offsetHeight - 80, initialBottom + (dragStartY - evt.clientY)));
-    pip.style.right = newRight + 'px';
-    pip.style.bottom = newBottom + 'px';
+    const newRight  = Math.max(10, Math.min(window.innerWidth  - pip.offsetWidth  - 10, ir + (dsx - evt.clientX)));
+    const newBottom = Math.max(80, Math.min(window.innerHeight - pip.offsetHeight - 80, ib + (dsy - evt.clientY)));
+    pip.style.right  = newRight  + "px";
+    pip.style.bottom = newBottom + "px";
   }
   function dragEnd() {
     isDragging = false;
-    document.removeEventListener('mousemove', dragMove);
-    document.removeEventListener('touchmove', dragMove);
-    document.removeEventListener('mouseup', dragEnd);
-    document.removeEventListener('touchend', dragEnd);
+    document.removeEventListener("mousemove", dragMove);
+    document.removeEventListener("touchmove", dragMove);
+    document.removeEventListener("mouseup", dragEnd);
+    document.removeEventListener("touchend", dragEnd);
   }
 
-  // ---- TIMER ----
+  // ================================================================
+  // Timer
+  // ================================================================
   setInterval(() => {
-    if (!stream) { timerEl.textContent = "00:00"; return; }
-    if (!timerStart) timerStart = Date.now();
-    const s = Math.floor((Date.now() - timerStart) / 1000);
-    timerEl.textContent = String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+    if (!state.stream) { timerEl.textContent = "00:00"; return; }
+    if (!state.timerStart) state.timerStart = Date.now();
+    const s = Math.floor((Date.now() - state.timerStart) / 1000);
+    timerEl.textContent =
+      String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
   }, 500);
 
-  // ---- CAMERA ----
+  // ================================================================
+  // Camera start / stop
+  // ================================================================
   async function startCamera() {
-    if (stream) stopCamera();
+    if (state.stream) return;
+
+    const sup = cameraSupport();
+    if (!sup.ok) {
+      showCameraWarning(sup.reason);
+      toast(sup.reason, "err");
+      console.error("[camera]", sup.reason);
+      return;
+    }
+
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      const stream = await getUM({
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false,
+      });
+      state.stream = stream;
       selfie.srcObject = stream;
       await selfie.play().catch(() => {});
-      timerStart = null;
-      startStreamingLoop();
+      state.timerStart = null;
+      pip.style.display = "block";
+      showCameraWarning("");
+      startFrameLoop();
+      if (state.mode === "hosting" && client) client.emit("start_streaming", {});
+      refreshUI();
       toast("Camera started", "ok");
-    } catch (e) { toast("Camera error: " + e.message, "err"); }
+    } catch (e) {
+      const reason = describeCameraError(e);
+      showCameraWarning(reason);
+      toast(reason, "err");
+      console.error("[camera]", e);
+    }
   }
 
   function stopCamera() {
-    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    if (state.stream) {
+      state.stream.getTracks().forEach(t => t.stop());
+      state.stream = null;
+    }
     selfie.srcObject = null;
-    if (frameLoopInterval) { clearInterval(frameLoopInterval); frameLoopInterval = null; }
-    timerStart = null;
-    canvas.style.display = "none"; stageEmpty.style.display = "flex";
-    isProcessing = false;
+    if (state.frameLoop) { clearInterval(state.frameLoop); state.frameLoop = null; }
+    state.timerStart = null;
+    pip.style.display = "none";
+    state.isProcessing = false;
+    if (state.mode === "hosting" && client) client.emit("stop_streaming", {});
+    refreshUI();
   }
 
-  // ---- FRAME CAPTURE & RENDER ----
-  const captureCanvas = document.createElement("canvas"); const captureCtx = captureCanvas.getContext("2d");
+  // ================================================================
+  // Frame capture + send loop
+  // ================================================================
+  const captureCanvas = document.createElement("canvas");
+  const captureCtx = captureCanvas.getContext("2d");
 
   async function captureFrame() {
-    if (!stream || selfie.readyState < 2) return null;
+    if (!state.stream || selfie.readyState < 2) return null;
     const w = selfie.videoWidth || 640, h = selfie.videoHeight || 480;
-    captureCanvas.width = w; captureCanvas.height = h;
+    captureCanvas.width = w;
+    captureCanvas.height = h;
     captureCtx.drawImage(selfie, 0, 0, w, h);
     return new Promise(resolve => {
-      captureCanvas.toBlob(blob => blob ? blob.arrayBuffer().then(buf => resolve(new Uint8Array(buf))) : resolve(null), "image/jpeg", 0.75);
+      captureCanvas.toBlob(blob => blob
+        ? blob.arrayBuffer().then(buf => resolve(new Uint8Array(buf)))
+        : resolve(null), "image/jpeg", 0.75);
     });
   }
 
-  function startStreamingLoop() {
-    if (frameLoopInterval) clearInterval(frameLoopInterval);
-    // Loop runs every 200ms (5 FPS)
-    frameLoopInterval = setInterval(async () => {
-      // 1. Check connection
-      if (!client || !client.ws || client.ws.readyState !== WebSocket.OPEN || !stream) return;
-      
-      // 2. If the server is still processing the last frame, skip this one. (Prevents buffer bloat)
-      if (isProcessing) return;
-
-      isProcessing = true;
+  function startFrameLoop() {
+    if (state.frameLoop) clearInterval(state.frameLoop);
+    state.frameLoop = setInterval(async () => {
+      if (!state.stream) return;
+      if (!client || !client.ws || client.ws.readyState !== WebSocket.OPEN) return;
+      // Host paces itself by waiting for the 'out' reply; viewer just throttles.
+      if (state.mode === "hosting" && state.isProcessing) return;
+      if (state.mode === "hosting") state.isProcessing = true;
       const frame = await captureFrame();
-      if (frame) {
-        client.sendBinaryEvent("frame", frame);
-      } else {
-        isProcessing = false; // Reset if capture failed
-      }
+      if (frame) client.sendBinaryEvent("frame", frame);
+      else if (state.mode === "hosting") state.isProcessing = false;
     }, 200);
   }
 
-  // ---- FACES ----
+  // ================================================================
+  // Canvas rendering of processed frames
+  // ================================================================
+  async function drawOutFrame(payload) {
+    try {
+      const blob = new Blob([payload], { type: "image/jpeg" });
+      const bitmap = await createImageBitmap(blob);
+      if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+      }
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      canvas.style.display = "block";
+      stageEmpty.style.display = "none";
+    } catch (e) {
+      console.warn("frame decode:", e);
+    } finally {
+      if (state.mode === "hosting") state.isProcessing = false;
+    }
+  }
+
+  // ================================================================
+  // Viewer tiles (host only)
+  // ================================================================
+  function ensureTile(viewerId) {
+    if (state.viewerTiles[viewerId]) return state.viewerTiles[viewerId];
+    const el = document.createElement("div");
+    el.className = "viewer-tile";
+    const img = document.createElement("img");
+    el.appendChild(img);
+    const label = document.createElement("div");
+    label.className = "label";
+    label.textContent = viewerId.slice(0, 6);
+    el.appendChild(label);
+    viewerStrip.appendChild(el);
+    const tile = { el, img, lastUrl: null };
+    state.viewerTiles[viewerId] = tile;
+    return tile;
+  }
+  function removeTile(viewerId) {
+    const t = state.viewerTiles[viewerId];
+    if (!t) return;
+    if (t.lastUrl) URL.revokeObjectURL(t.lastUrl);
+    t.el.remove();
+    delete state.viewerTiles[viewerId];
+  }
+  function clearAllTiles() {
+    Object.keys(state.viewerTiles).forEach(removeTile);
+  }
+  function renderViewerFrame(viewerId, blob) {
+    const tile = ensureTile(viewerId);
+    const url = URL.createObjectURL(blob);
+    tile.img.src = url;
+    if (tile.lastUrl) URL.revokeObjectURL(tile.lastUrl);
+    tile.lastUrl = url;
+  }
+
+  // ================================================================
+  // Faces
+  // ================================================================
   function renderFaces() {
     faceGrid.innerHTML = "";
-    if (!faces.length) {
-      faceGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--dim);padding:24px 0;font-size:13px">No faces saved yet</div>';
+    if (!state.faces.length) {
+      faceGrid.innerHTML =
+        '<div style="grid-column:1/-1;text-align:center;color:var(--dim);padding:24px 0;font-size:13px">No faces saved yet</div>';
       return;
     }
-    faces.forEach(name => {
+    state.faces.forEach(name => {
       const div = document.createElement("div");
-      div.className = "face-item" + (name === activeFace ? " active" : "");
+      div.className = "face-item" + (name === state.activeFace ? " active" : "");
       div.innerHTML = `
         <img src="/faces/${encodeURIComponent(name)}.jpg?t=${Date.now()}" alt="${name}">
         <div class="name">${name}</div>
@@ -307,7 +591,6 @@
     });
   }
 
-  // ---- UPLOAD & SAVE ----
   fileInput.addEventListener("change", () => {
     const f = fileInput.files[0];
     if (!f) return;
@@ -318,7 +601,8 @@
         const c = document.createElement("canvas");
         let w = img.width, h = img.height;
         if (w > 640) { h = Math.round(h * (640 / w)); w = 640; }
-        c.width = w; c.height = h;
+        c.width = w;
+        c.height = h;
         c.getContext("2d").drawImage(img, 0, 0, w, h);
         pendingB64 = c.toDataURL("image/jpeg", 0.85);
         preview.src = pendingB64;
@@ -331,8 +615,9 @@
   });
 
   $("#face-name").addEventListener("input", validateSave);
-  function validateSave() { btnSave.disabled = !pendingB64 || !$("#face-name").value.trim(); }
-
+  function validateSave() {
+    btnSave.disabled = !pendingB64 || !$("#face-name").value.trim();
+  }
   btnSave.addEventListener("click", () => {
     if (!pendingB64) return;
     if (!client || !client.ws || client.ws.readyState !== WebSocket.OPEN) return;
@@ -341,88 +626,404 @@
     client.emit("save_face", { name: $("#face-name").value.trim(), image: pendingB64 });
   });
 
-  // ---- CONTROLS ----
-  $("#btn-faces").addEventListener("click", () => $("#face-modal").classList.add("open"));
-  document.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", () => $("#" + el.dataset.close).classList.remove("open")));
-  document.querySelectorAll(".modal").forEach(el => el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }));
+  // ================================================================
+  // Room modal
+  // ================================================================
+  function openRoomModal() {
+    currentRoomTab = "browse";
+    renderRoomModal();
+    $("#room-modal").classList.add("open");
+    if (state.mode === "idle" && client) client.emit("list_rooms", {});
+  }
 
-  $("#btn-cam").addEventListener("click", () => stream ? stopCamera() : startCamera());
-  $("#btn-end").addEventListener("click", () => { stopCamera(); toast("Call ended"); });
-  
+  function renderRoomModal() {
+    const body  = $("#room-modal-body");
+    const title = $("#room-modal-title");
+
+    if (state.mode === "hosting") {
+      title.textContent = "Your Room";
+      body.innerHTML = `
+        <div style="margin-bottom:16px">
+          <div style="font-size:15px;font-weight:600;margin-bottom:4px">${escapeHtml(state.roomName)}</div>
+          <div style="font-size:12px;color:var(--dim)">Room ID: <code>${escapeHtml(state.roomId)}</code></div>
+          <div style="font-size:12px;color:var(--dim);margin-top:4px">${Object.keys(state.viewerTiles).length} viewer(s) connected</div>
+        </div>
+        <button class="btn danger" id="btn-close-room">Close Room</button>
+      `;
+      $("#btn-close-room").addEventListener("click", () => {
+        if (confirm("Close this room? All viewers will be disconnected.")) {
+          client.emit("close_room", {});
+        }
+      });
+      return;
+    }
+
+    if (state.mode === "viewing") {
+      title.textContent = "Room";
+      body.innerHTML = `
+        <div style="margin-bottom:16px">
+          <div style="font-size:15px;font-weight:600;margin-bottom:4px">${escapeHtml(state.roomName)}</div>
+          <div style="font-size:12px;color:var(--dim)">Host: <code>${escapeHtml((state.hostId || "").slice(0, 8))}</code></div>
+          <div style="font-size:12px;color:var(--dim);margin-top:4px">${state.hostOnline ? "Streaming live" : "Host not streaming"}</div>
+        </div>
+        <button class="btn danger" id="btn-leave-room">Leave Room</button>
+      `;
+      $("#btn-leave-room").addEventListener("click", () => {
+        client.emit("leave_room", {});
+      });
+      return;
+    }
+
+    if (state.mode === "requesting") {
+      title.textContent = "Waiting for Host";
+      body.innerHTML = `
+        <div style="text-align:center;padding:32px 0">
+          <div style="font-size:48px;opacity:.5">⏳</div>
+          <div style="margin-top:12px;font-size:15px">Waiting for host to accept your request…</div>
+          <div style="margin-top:4px;font-size:12px;color:var(--dim)">Room: ${escapeHtml(state.roomName)}</div>
+          <button class="btn ghost" id="btn-cancel-request" style="margin-top:20px">Cancel</button>
+        </div>
+      `;
+      $("#btn-cancel-request").addEventListener("click", () => {
+        client.emit("leave_room", {});
+      });
+      return;
+    }
+
+    // idle
+    title.textContent = "Rooms";
+    body.innerHTML = `
+      <div class="tabs">
+        <button class="tab ${currentRoomTab === "browse" ? "active" : ""}" data-tab="browse">Browse</button>
+        <button class="tab ${currentRoomTab === "create" ? "active" : ""}" data-tab="create">Create</button>
+      </div>
+      <div id="room-tab-content"></div>
+    `;
+    body.querySelectorAll("[data-tab]").forEach(el =>
+      el.addEventListener("click", () => {
+        currentRoomTab = el.dataset.tab;
+        renderRoomModal();
+      })
+    );
+
+    const content = $("#room-tab-content");
+    if (currentRoomTab === "create") {
+      content.innerHTML = `
+        <div class="add-form">
+          <input type="text" id="room-name-input" placeholder="Room name" maxlength="48">
+          <button class="btn" id="btn-create-room">Create Room</button>
+        </div>
+      `;
+      $("#btn-create-room").addEventListener("click", () => {
+        const name = $("#room-name-input").value.trim() || "Untitled Room";
+        client.emit("create_room", { name });
+      });
+    } else {
+      content.innerHTML = `<div class="room-list" id="room-list"><div style="text-align:center;padding:24px;color:var(--dim);font-size:13px">Loading rooms…</div></div>`;
+    }
+  }
+
+  function renderRoomList(rooms) {
+    const list = $("#room-list");
+    if (!list) return;
+    if (!rooms.length) {
+      list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--dim);font-size:13px">No rooms yet — create one!</div>`;
+      return;
+    }
+    list.innerHTML = "";
+    rooms.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "room-item";
+      const liveDot = r.streaming
+        ? '<span class="live-dot"></span>'
+        : '<span class="live-dot off"></span>';
+      div.innerHTML = `
+        <div class="info">
+          <div class="title">${escapeHtml(r.name)}</div>
+          <div class="meta">${liveDot}${r.viewer_count} viewer(s) · ${r.face ? "face: " + escapeHtml(r.face) : "no face"}</div>
+        </div>
+        <button class="btn" data-join="${escapeHtml(r.id)}">Join</button>
+      `;
+      list.appendChild(div);
+    });
+    list.querySelectorAll("[data-join]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        client.emit("request_join", { room_id: btn.dataset.join });
+      })
+    );
+  }
+
+  // ================================================================
+  // Pending requests modal
+  // ================================================================
+  function renderPendingModal() {
+    const list = $("#pending-list");
+    list.innerHTML = "";
+    if (!state.pendingRequests.length) {
+      list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--dim);font-size:13px">No pending requests</div>`;
+      return;
+    }
+    state.pendingRequests.forEach(req => {
+      const div = document.createElement("div");
+      div.className = "pending-item";
+      div.innerHTML = `
+        <div class="name">${escapeHtml(req.viewer_id.slice(0, 8))}</div>
+        <div class="actions">
+          <button class="btn" data-accept="${escapeHtml(req.viewer_id)}">Accept</button>
+          <button class="btn ghost" data-reject="${escapeHtml(req.viewer_id)}">Reject</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+    list.querySelectorAll("[data-accept]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        client.emit("accept_join", { viewer_id: btn.dataset.accept });
+      })
+    );
+    list.querySelectorAll("[data-reject]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        client.emit("reject_join", { viewer_id: btn.dataset.reject });
+      })
+    );
+  }
+
+  // ================================================================
+  // HTML escape
+  // ================================================================
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  // ================================================================
+  // Controls
+  // ================================================================
+  btnRoom.addEventListener("click", openRoomModal);
+
+  btnFaces.addEventListener("click", () => {
+    renderFaces();
+    $("#face-modal").classList.add("open");
+  });
+
+  btnCam.addEventListener("click", () => {
+    if (state.stream) stopCamera();
+    else startCamera();
+  });
+
+  btnEnd.addEventListener("click", () => {
+    if (state.stream) stopCamera();
+    if (state.mode === "hosting")      client.emit("close_room", {});
+    else if (state.mode === "viewing") client.emit("leave_room", {});
+  });
+
   $("#btn-fullscreen").addEventListener("click", () => {
     const el = document.documentElement;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen ||
+                el.mozRequestFullScreen || el.msRequestFullscreen;
     if (!document.fullscreenElement && !document.webkitFullscreenElement) {
       if (req) req.call(el).catch(() => toast("Fullscreen blocked", "err"));
     } else {
-      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      const exit = document.exitFullscreen || document.webkitExitFullscreen ||
+                   document.mozCancelFullScreen || document.msExitFullscreen;
       if (exit) exit.call(document);
     }
   });
 
-  // ---- LYNCIO LIFECYCLE ----
+  $("#btn-pending").addEventListener("click", () => {
+    renderPendingModal();
+    $("#pending-modal").classList.add("open");
+  });
+
+  document.querySelectorAll("[data-close]").forEach(el =>
+    el.addEventListener("click", () => $("#" + el.dataset.close).classList.remove("open"))
+  );
+  document.querySelectorAll(".modal").forEach(el =>
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); })
+  );
+
+  // ================================================================
+  // Lynkio lifecycle
+  // ================================================================
   function initClient() {
     const proto = location.protocol === "https:" ? "wss" : "ws";
     client = new LynkClient(`${proto}://${location.host}`);
 
     client.on("ready", (d) => {
-      faces = d.faces || [];
-      if (activeFace && faces.includes(activeFace)) {
-        client.emit("select_face", { name: activeFace });
-      } else {
-        activeFace = d.active || null;
-      }
+      state.myClientId = d.client_id;
+      state.faces = d.faces || [];
       renderFaces();
+      refreshUI();
     });
 
+    client.on("rooms_list", (d) => {
+      renderRoomList(d.rooms || []);
+    });
+
+    // ---- Host events ----
+    client.on("room_created", (d) => {
+      state.mode = "hosting";
+      state.roomId = d.id;
+      state.roomName = d.name;
+      state.pendingRequests = [];
+      $("#room-modal").classList.remove("open");
+      refreshUI();
+      toast(`Room "${d.name}" created`, "ok");
+    });
+
+    client.on("room_left", () => {
+      resetToIdle();
+      toast("Left room");
+    });
+
+    client.on("room_closed", (d) => {
+      resetToIdle();
+      toast("Room closed" + (d.reason ? ` (${d.reason})` : ""), "err");
+    });
+
+    // ---- Viewer join flow ----
+    client.on("join_pending", (d) => {
+      state.mode = "requesting";
+      state.roomId = d.room_id;
+      state.roomName = d.room_name;
+      $("#room-modal").classList.remove("open");
+      refreshUI();
+      toast("Waiting for host approval…");
+    });
+
+    client.on("join_rejected", () => {
+      resetToIdle();
+      toast("Host rejected your request", "err");
+    });
+
+    client.on("join_accepted", (d) => {
+      state.mode = "viewing";
+      state.roomId = d.room_id;
+      state.roomName = d.room_name;
+      state.hostId = d.host_id;
+      state.hostOnline = !!d.streaming;
+      state.activeFace = d.face || null;
+      $("#room-modal").classList.remove("open");
+      refreshUI();
+      toast("Joined room", "ok");
+      startCamera();
+    });
+
+    // ---- Host viewer management ----
+    client.on("join_request", (d) => {
+      state.pendingRequests.push({ viewer_id: d.viewer_id });
+      refreshUI();
+      if ($("#pending-modal").classList.contains("open")) renderPendingModal();
+      toast("New join request");
+    });
+
+    client.on("pending_removed", (d) => {
+      state.pendingRequests = state.pendingRequests.filter(r => r.viewer_id !== d.viewer_id);
+      refreshUI();
+      if ($("#pending-modal").classList.contains("open")) renderPendingModal();
+    });
+
+    client.on("viewer_joined", (d) => {
+      state.pendingRequests = state.pendingRequests.filter(r => r.viewer_id !== d.viewer_id);
+      refreshUI();
+      if ($("#pending-modal").classList.contains("open")) renderPendingModal();
+      toast("Viewer joined");
+    });
+
+    client.on("viewer_left", (d) => {
+      removeTile(d.viewer_id);
+    });
+
+    client.on("host_streaming", (d) => {
+      state.hostOnline = !!d.online;
+      refreshUI();
+    });
+
+    // ---- Face events ----
     client.on("face_saved", (d) => {
-      faces = d.faces || []; activeFace = d.name; renderFaces();
-      $("#face-name").value = ""; fileInput.value = ""; pendingB64 = null;
-      preview.style.display = "none"; validateSave();
-      btnSave.disabled = false; btnSave.textContent = "Save to library";
+      state.faces = d.faces || [];
+      state.activeFace = d.name || state.activeFace;
+      renderFaces();
+      $("#face-name").value = "";
+      fileInput.value = "";
+      pendingB64 = null;
+      preview.style.display = "none";
+      validateSave();
+      btnSave.disabled = false;
+      btnSave.textContent = "Save to library";
       toast(`Saved "${d.name}"`, "ok");
       $("#face-modal").classList.remove("open");
     });
-
-    client.on("face_changed", (d) => { activeFace = d.name; renderFaces(); });
-    client.on("face_deleted", (d) => { faces = d.faces || []; activeFace = d.active || null; renderFaces(); });
-    client.on("error", (msg) => { toast(String(msg), "err"); btnSave.disabled = false; btnSave.textContent = "Save to library"; });
-
-    // THIS IS THE CRITICAL RENDER LOOP
-    client.onBinaryEvent("out", async (payload) => {
-      try {
-        const blob = new Blob([payload], { type: "image/jpeg" });
-        // createImageBitmap decodes off the main thread and is extremely fast
-        const bitmap = await createImageBitmap(blob);
-        
-        // Resize canvas only if dimensions changed
-        if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
-          canvas.width = bitmap.width;
-          canvas.height = bitmap.height;
-        }
-        
-        ctx.drawImage(bitmap, 0, 0);
-        bitmap.close(); // Free memory immediately
-        
-        canvas.style.display = "block";
-        stageEmpty.style.display = "none";
-      } catch (e) {
-        console.warn("Frame decode error", e);
-      } finally {
-        // Tell the loop it's safe to send the next frame
-        isProcessing = false;
-      }
+    client.on("face_changed", (d) => {
+      state.activeFace = d.name;
+      renderFaces();
+    });
+    client.on("face_deleted", (d) => {
+      state.faces = d.faces || [];
+      renderFaces();
+    });
+    client.on("error", (msg) => {
+      toast(String(msg), "err");
+      btnSave.disabled = false;
+      btnSave.textContent = "Save to library";
     });
 
-    client.connect().catch(() => {});
+    // ---- Binary frames ----
+    client.onBinaryEvent("out", drawOutFrame);
+
+    client.onBinaryEvent("viewer_frame", (payload) => {
+      if (state.mode !== "hosting") return;
+      const buf = payload instanceof Uint8Array ? payload : new Uint8Array(payload);
+      let nul = -1;
+      for (let i = 0; i < buf.length; i++) { if (buf[i] === 0) { nul = i; break; } }
+      if (nul < 0) return;
+      const viewerId = new TextDecoder().decode(buf.subarray(0, nul));
+      const jpeg = buf.slice(nul + 1);
+      renderViewerFrame(viewerId, new Blob([jpeg], { type: "image/jpeg" }));
+    });
+
+    client.connect().catch((e) => {
+      console.error("[lyk]", e);
+      toast("Connection failed", "err");
+    });
   }
 
+  function resetToIdle() {
+    if (state.stream) stopCamera();
+    clearAllTiles();
+    state.mode = "idle";
+    state.roomId = null;
+    state.roomName = null;
+    state.hostOnline = false;
+    state.pendingRequests = [];
+    state.activeFace = null;
+    canvas.style.display = "none";
+    stageEmpty.style.display = "flex";
+    refreshUI();
+  }
+
+  // ================================================================
+  // Connection status poll
+  // ================================================================
   setInterval(() => {
     if (!client || !client.ws) return updateConnUI("disconnected");
-    if (client.ws.readyState === WebSocket.OPEN) updateConnUI("connected");
+    if (client.ws.readyState === WebSocket.OPEN)            updateConnUI("connected");
     else if (client.ws.readyState === WebSocket.CONNECTING) updateConnUI("connecting");
-    else updateConnUI("disconnected");
+    else                                                    updateConnUI("disconnected");
   }, 1000);
+
+  // ================================================================
+  // Startup: check camera capability and warn immediately
+  // ================================================================
+  (function checkCameraAtStartup() {
+    const sup = cameraSupport();
+    if (!sup.ok) {
+      showCameraWarning(sup.reason);
+      btnCam.title = "Camera unavailable: " + sup.reason;
+      btnCam.style.opacity = "0.5";
+      btnCam.style.cursor = "not-allowed";
+    }
+  })();
 
   initClient();
 })();
